@@ -5,8 +5,8 @@ DEFAULTS = [
     ("camera_index",             0,                              "int",   "Webcam index. 0=first camera.", "camera"),
     ("face_landmarker_model_path", "models/face_landmarker.task", "str",   "Path to MediaPipe FaceLandmarker .task model file.", "models"),
     ("max_faces",                  10,                            "int",   "Maximum number of faces to detect simultaneously.", "models"),
+    ("ptgaze_shared_landmarks",    False,                         "bool",  "Faster gaze: let ptgaze reuse the face landmarks already detected each frame instead of running its own face detector (~57% less gaze time in testing, identical results).", "models"),
 
-    ("db_path",                  "facewatch.db","str",   "Path to SQLite database file.", "storage"),
     ("max_embeddings_per_face",  10,            "int",   "Max embeddings stored per face.", "storage"),
     ("stats_interval_sec",       5,             "int",   "Seconds between stats writes to DB.", "storage"),
 
@@ -21,8 +21,9 @@ DEFAULTS = [
     ("gaze_return_sec",          3,             "int",   "Seconds on-screen continuously to clear gaze alert.", "gaze"),
     ("gaze_edge_margin_x_px",    100,           "int",   "Pixel margin outside screen left/right still counted as on-screen.", "gaze"),
     ("gaze_edge_margin_y_px",    200,           "int",   "Pixel margin outside screen top/bottom still counted as on-screen.", "gaze"),
-    ("screen_w_px",              1920,          "int",   "Screen width in pixels for gaze mapping.", "gaze"),
-    ("screen_h_px",              1080,          "int",   "Screen height in pixels for gaze mapping.", "gaze"),
+    ("gaze_smoothing",           0.25,          "float", "Gaze smoothing 0-0.95. Higher = steadier gaze pointer but slower to follow. 0 = Kalman filter only.", "gaze"),
+    ("gaze_adaptive_points",     0,             "int",   "Extra well-spread calibration points after the grid (0 = off, ~2.5 s each). Refits every 10 points with a live gaze pointer.", "gaze"),
+    ("gaze_ridge_correction",    False,         "bool",  "Experimental: learn an eye-feature correction during gaze calibration (eyetrax ridge). Kept only if it beats the plain mapping on held-out dots. Recalibrate after enabling.", "gaze"),
 
     ("proximity_alert_cm",       40.0,          "float", "Distance in cm that triggers proximity alert.", "proximity"),
     ("proximity_alert_sec",      5,             "int",   "Seconds too close before alert fires.", "proximity"),

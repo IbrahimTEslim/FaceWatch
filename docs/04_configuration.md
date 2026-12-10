@@ -1,6 +1,6 @@
 # Configuration Reference
 
-All config is stored in the SQLite `config` table and seeded from `config_defaults.py` on first launch via `INSERT OR IGNORE`. Changes take effect immediately — no restart needed.
+All config is stored in the SQLite `config` table and seeded from `config_defaults.py` on first launch via `INSERT OR IGNORE`. Changes made in the settings window take effect when the window closes. A few values are read once at startup and need a restart: camera index, face landmarker model, max faces, face box colors, key bindings, and the alert overlay style.
 
 Edit config via the settings window (`,` key) or directly in the DB.
 
@@ -13,14 +13,16 @@ Edit config via the settings window (`,` key) or directly in the DB.
 | `camera_index` | `0` | Webcam index. `0` = first camera. Override with `--camera` CLI arg. |
 | `face_landmarker_model_path` | `models/face_landmarker.task` | Path to MediaPipe model file. |
 | `max_faces` | `10` | Maximum simultaneous faces to detect. |
+| `ptgaze_shared_landmarks` | `false` | Let ptgaze reuse the FaceLandmarker landmarks already computed each frame instead of running its own (identical model). In testing: identical gaze, ~57% less time in the gaze stage. Results map to tracks by landmark index instead of IoU matching. |
 
 ## Storage
 
 | Key | Default | Description |
 |---|---|---|
-| `db_path` | `facewatch.db` | SQLite database file path. |
 | `max_embeddings_per_face` | `10` | Max embedding vectors per face. More = better accuracy, more memory. |
 | `stats_interval_sec` | `5` | Seconds between stats writes. Lower = more granular data, more I/O. |
+
+The database file itself is chosen with `python main.py --db PATH` (default `facewatch.db`; relative paths resolve against the FaceWatch folder). The old `db_path` config key could never take effect — it was stored inside the database it named — and is removed by DB migration 6.
 
 ## Recognition
 
@@ -41,8 +43,11 @@ Edit config via the settings window (`,` key) or directly in the DB.
 | `gaze_return_sec` | `3` | Seconds on-screen continuously to clear gaze alert. |
 | `gaze_edge_margin_x_px` | `100` | Pixel margin outside screen left/right still counted as on-screen. |
 | `gaze_edge_margin_y_px` | `200` | Pixel margin outside screen top/bottom still counted as on-screen. |
-| `screen_w_px` | `1920` | Screen width in pixels for gaze mapping. |
-| `screen_h_px` | `1080` | Screen height in pixels for gaze mapping. |
+| `gaze_adaptive_points` | `0` | Extra calibration points (0–60) placed after the grid with best-candidate blue noise so they fill the gaps between grid dots (eyetrax-style adaptive calibration). The mapping is refitted after the grid and every 10 extra points, with a live gaze pointer. About 2.5 s per point. |
+| `gaze_ridge_correction` | `false` | Experimental. During gaze calibration, also learn a ridge-regression correction on eye-landmark features (eyetrax) on top of the ptgaze + affine mapping. It is kept only if it beats the plain mapping on held-out dots; recalibrate after enabling. See [Math & Algorithms](02_math_and_algorithms.md#optional-ridge-correction). |
+| `gaze_smoothing` | `0.25` | EMA weight applied after the Kalman filter, 0–0.95. Higher = steadier gaze pointer but slower to follow; 0 = Kalman only. |
+
+Screen size is not configurable: it is detected at startup from the primary screen's logical (DPI-scaled) geometry, reported by the calibration overlay process with a tkinter fallback. See `ui/screen.py`. The `screen_w_px` / `screen_h_px` keys from earlier versions are removed by DB migration 5.
 
 ## Proximity
 

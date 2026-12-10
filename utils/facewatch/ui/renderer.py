@@ -289,13 +289,14 @@ class Renderer:
 
         # ── Gaze ──────────────────────────────────────────────────────────────
         if gaze:
-            gaze_color = _GREEN if gaze.on_screen else _RED
+            gaze_color = (_GREEN if gaze.on_screen else _RED) if gaze.tracking else _GRAY
             y = _put(canvas, f"Gaze   {gaze.direction}  ({gaze.off_screen_sec:.1f}s off)", p, y, gaze_color, _FONT_SM)
 
         if calibration and identity.face_id:
             cal_at = calibration.is_gaze_calibrated(identity.face_id)
             if cal_at:
-                y = _put(canvas, f"Gaze cal  \u2713 {cal_at[:10]}", p, y, _GREEN, _FONT_XS)
+                extra = "  +correction" if gaze and gaze.corrected else ""
+                y = _put(canvas, f"Gaze cal  \u2713 {cal_at[:10]}{extra}", p, y, _GREEN, _FONT_XS)
             else:
                 y = _put(canvas, "Gaze cal  uncalibrated", p, y, _GRAY, _FONT_XS)
 
