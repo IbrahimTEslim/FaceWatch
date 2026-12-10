@@ -13,6 +13,10 @@
 [![License](https://img.shields.io/badge/License-MIT-green)](#)
 [![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local-brightgreen)](#privacy)
 
+<a href="https://youtu.be/O0UelkB-SCk"><img src="docs/media/facewatch-film.jpg" alt="Watch the 30-second FaceWatch film" width="800"></a>
+
+[**Watch the 30-second film**](https://youtu.be/O0UelkB-SCk) · [Download](FaceWatch-30s.mp4?raw=true)
+
 </div>
 
 ---
